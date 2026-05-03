@@ -1,0 +1,29 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - -t
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/ev-battery-backend:$COMMIT_SHA
+      - .
+
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - push
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/ev-battery-backend:$COMMIT_SHA
+
+  - name: gcr.io/google.com/cloudsdktool/cloud-sdk
+    entrypoint: gcloud
+    args:
+      - run
+      - deploy
+      - ev-battery-backend
+      - --image
+      - australia-southeast1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/ev-battery-backend:$COMMIT_SHA
+      - --region
+      - australia-southeast1
+      - --platform
+      - managed
+      - --allow-unauthenticated
+
+images:
+  - australia-southeast1-docker.pkg.dev/$PROJECT_ID/cloud-run-source-deploy/ev-battery-backend:$COMMIT_SHA
